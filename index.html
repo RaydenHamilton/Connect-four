@@ -1,0 +1,156 @@
+<!--rayden -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connect 4 Or More</title>
+</head>
+<script>
+    let color = true
+    let gameData
+    let gameOver = false
+
+    function startGame() {
+        // creates the game table data
+        gameData = {}
+        for (i = 0; i < 7; i++) {
+            gameData[i] = []
+        }
+        // creates the gui
+        let inner = ""
+        for (rows = 1; rows < 8; rows++) {
+            inner += "<dev class='row'  >"
+            for (columns = 1; columns < 7; columns++) {
+                inner += "<div onclick='place(this.id)' style= 'top: " + columns * 20 + "px; left:  " + rows * 20 + "px;' class='grey base' id='" + rows.toString() + columns.toString() + "''></div>"
+            }
+            inner += "</dev>"
+        }
+        // sets it to the bored
+        document.getElementById('background').innerHTML = inner
+    }
+    // does what the function says
+    function changeIndicator() {
+        document.getElementById('indicator').classList = (color && "red" || "blue") + " base"
+    }
+    // checks if the player can places the chip there or not and switches colors when done
+    function place(id) {
+        if (document.getElementById(id).classList == "grey base" && (id[1] == 6 || document.getElementById(Number(id) + 1).classList != "grey base" && !gameOver)) {
+            document.getElementById(id).classList = (color && "red" || "blue") + " base";
+            gameData[Number(id[0]) - 1][Number(id[1]) - 1] = color && "red" || "blue";
+            color = !color;
+            check();
+            changeIndicator()
+        }
+    }
+
+    function check() {
+        // all of the positions it will check
+        let checkTable = [
+            [1, 1],
+            [1, 0],
+            [0, 1],
+            [-1, 1],
+            [1, -1],
+            [-1, -1],
+            [-1, 0],
+            [0, -1]
+        ];
+        // a table of all the winning peaces so we can set them to yellow
+        let winningPieces
+        // goes through all of the positions of the elements
+        for (row = 0; row < 7; row++) {
+            for (column = 0; column < 6; column++) {
+                // get the color of the one it is checking 
+                let colorType = gameData[row][column];
+                // checks if there is a colour ther
+                if (colorType) {
+                    // goes throught all of the positions around that part
+                    for (index = 0; index < 8; index++) {
+                        // set the varuble to a empty table to you can put the winning peaces in it
+                        winningPieces = []
+                        // repeats 4 time to see if there are four in a row
+                        for (i = 0; i < 4; i++) {
+                            // adds the position of the one it is checking to the table
+                            winningPieces[winningPieces.length] = ((row + i * checkTable[index][0] + 1) * 10 + (column + i * checkTable[index][1] + 1))
+                            // check if with in the box
+                            if (row + i * checkTable[index][0] < 0 || row + i * checkTable[index][0] > 6 || column + i * checkTable[index][1] < 0 || column + i * checkTable[index][1] > 7)
+                                break
+                            // checks if it is the same color of the orgian peace
+                            if (colorType == gameData[row + i * checkTable[index][0]][column + i * checkTable[index][1]]) {
+                                if (i == 3) {
+                                    // set all of the winning peaces to yellow
+                                    for (pieces = 0; pieces < 4; pieces++) {
+                                        let element = document.getElementById(winningPieces[pieces])
+                                        element.classList = 'yellow base'
+                                    }
+                                    // makes it so you can no long places anymore peaces
+                                    gameOver = true
+                                    // takes everyone who one
+                                    let outputText = document.getElementById('output')
+                                    outputText.innerHTML = (colorType + " wins");
+                                    outputText.classList = colorType;
+                                }
+                                // if they are not the same color it breaks and goes to the next
+                            } else break
+                        }
+                    }
+                }
+            }
+        }
+    }
+</script>
+<style>
+    .row {
+        float: left;
+    }
+
+    .base {
+        position: relative;
+        width: 80px;
+        height: 80px;
+        border-radius: 100%;
+    }
+
+    .blue {
+        background-color: blue;
+    }
+
+    .red {
+        background-color: red;
+    }
+
+    .yellow {
+        background-color: yellow;
+    }
+
+    .grey {
+        background-color: grey;
+    }
+
+    .bored {
+        margin: auto;
+        width: 720px;
+        height: 620px;
+        background-color: purple;
+    }
+
+    .output {
+        align-self: center;
+    }
+
+    body {
+        background-color: black;
+        font-family: "Comic Sans MS", "Comic Sans", cursive;
+    }
+</style>
+
+<body onload="startGame()">
+    <div id="background" class="bored">
+    </div>
+    <h1 id="output" class="output"></h1>
+    <div class="red base" id="indicator"></div>
+</body>
+
+</html>
